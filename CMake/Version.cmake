@@ -188,6 +188,15 @@ else()
     endif()
 
     # A custom target is used to update Version.h
+    set(_cmake_generator_args
+        -G "${CMAKE_GENERATOR}")
+    if (CMAKE_GENERATOR_PLATFORM)
+        list(APPEND _cmake_generator_args -A "${CMAKE_GENERATOR_PLATFORM}")
+    endif()
+    if (CMAKE_GENERATOR_TOOLSET)
+        list(APPEND _cmake_generator_args -T "${CMAKE_GENERATOR_TOOLSET}")
+    endif()
+
     add_custom_target( genCmakeVersion
         ALL
         BYPRODUCTS "${VERSION_H}"
@@ -195,16 +204,17 @@ else()
         DEPENDS "${GIT_CACHE_PATH}/index"
             "${GIT_CACHE_PATH}/HEAD"
         COMMENT "Version.cmake: Generating `${VERSION_H_FILENAME}`"
-        COMMAND ${CMAKE_COMMAND}            
+        COMMAND ${CMAKE_COMMAND}
+            ${_cmake_generator_args}
             -B "${VERSION_OUT_DIR}"
             -D VERSION_GENERATE_NOW=YES
             -D VERSION_H_TEMPLATE=${VERSION_H_TEMPLATE}
             -D VERSION_H=${VERSION_H}
             -D VERSION_PREFIX=${VERSION_PREFIX}
             -D GIT_EXECUTABLE=${GIT_EXECUTABLE}
-            -D CMAKE_MODULE_PATH=${CMAKE_MODULE_PATH} 
+            -D CMAKE_MODULE_PATH=${CMAKE_MODULE_PATH}
             -P ${CMAKE_CURRENT_LIST_FILE}
-        WORKING_DIRECTORY ${VERSION_SOURCE_DIR}  
+        WORKING_DIRECTORY ${VERSION_SOURCE_DIR}
         VERBATIM
     )
 
